@@ -157,6 +157,37 @@ router.post('/:token/:submissionId/finalize', requireSignedIn, async (req: Authe
     return
   }
 
+  // The same phone number is expected to be reused across different orders/
+  // senders (one receiver, several chocolate boxes) — that's fine as long as
+  // each sender picks a different PIN, since phone+PIN together is the lookup
+  // key (see /:token/lookup). Two submissions sharing both would make a
+  // lookup ambiguous about which memory to return, so the PIN has to be
+  // unique per phone number, checked before any files are uploaded.
+  const samePhone = await db.collection(SUBMISSIONS).where('phoneNumber', '==', fields.data.phoneNumber).get()
+  const pinTaken = samePhone.docs.some((d) => {
+    const data = d.data() as OrderSubmissionDoc
+    return data.status === 'content_added' && data.pin === fields.data.pin
+  })
+  if (pinTaken) {
+    // Clean up the files the browser already PUT to R2 during upload-init,
+    // and the pending submission doc — same as the catch block below does on
+    // any other finalize failure, so a retried PIN collision doesn't leave
+    // orphaned objects behind.
+    await Promise.all(
+      [photoPath, videoPath, audioPath]
+        .filter((p): p is string => Boolean(p))
+        .map((path) => deleteStorageFile(path).catch((e) => console.error(`Failed to delete storage file ${path}`, e))),
+    )
+    await ref.delete().catch(() => undefined)
+    friendlyError(
+      res,
+      409,
+      'This PIN is already used for this phone number. Please choose another PIN.',
+      'PIN_ALREADY_USED',
+    )
+    return
+  }
+
   const uploadedPaths: string[] = []
   try {
     let photoUrl: string | null = null
