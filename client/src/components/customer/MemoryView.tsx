@@ -11,11 +11,15 @@ import {
 
 // A cross-origin URL whose response carries Content-Disposition: attachment
 // (see audioDownloadUrl/videoDownloadUrl) downloads on click without ever
-// navigating the page away — no fetch/blob juggling needed.
-function triggerDownload(url: string) {
+// navigating the page away — no fetch/blob juggling needed. filename is only
+// honored by the browser for same-origin/blob URLs (e.g. the text message
+// download below); for the signed cross-origin URLs it's the server's
+// Content-Disposition header that actually names the file.
+function triggerDownload(url: string, filename?: string) {
   const link = document.createElement('a')
   link.href = url
   link.rel = 'noreferrer'
+  if (filename) link.download = filename
   document.body.appendChild(link)
   link.click()
   link.remove()
@@ -86,6 +90,7 @@ export function MemoryView({
   toName,
   message,
   photoUrl,
+  photoDownloadUrl,
   videoUrl,
   videoDriveId,
   videoDownloadUrl,
@@ -97,6 +102,7 @@ export function MemoryView({
   toName: string | null
   message: string | null
   photoUrl: string | null
+  photoDownloadUrl?: string | null
   videoUrl: string | null
   videoDriveId?: string | null
   videoDownloadUrl?: string | null
@@ -108,17 +114,37 @@ export function MemoryView({
   const videoRef = useRef<HTMLVideoElement>(null)
   const [downloadingCard, setDownloadingCard] = useState(false)
 
-  // Two separate buttons, each needing its own tap. Firing the media file
-  // download and the card screenshot download together from one tap worked
-  // on desktop, but real phones (Android Chrome in particular) silently
-  // block the second automatic download that follows right after the
-  // first — only the video/voice file came through, the card never did.
-  // Requiring a distinct tap per download sidesteps that entirely.
-  function handleDownloadMedia() {
+  // Each media type gets its own button and its own tap — on real phones
+  // (Android Chrome in particular), firing more than one automatic download
+  // from a single tap silently drops every download after the first, so a
+  // sender who uploaded a photo + video + voice message would only ever get
+  // one of them. Separate buttons sidestep that, and let a receiver grab
+  // just the one file they actually want.
+  function handleDownloadPhoto() {
+    if (photoDownloadUrl) triggerDownload(photoDownloadUrl)
+    else if (photoUrl) triggerDownload(photoUrl)
+  }
+
+  function handleDownloadVideo() {
     if (videoDriveId) triggerDownload(driveVideoDownloadUrl(videoDriveId))
     else if (videoDownloadUrl) triggerDownload(videoDownloadUrl)
-    else if (audioDriveId) triggerDownload(driveAudioDownloadUrl(audioDriveId))
+    else if (videoUrl) triggerDownload(videoUrl)
+  }
+
+  function handleDownloadAudio() {
+    if (audioDriveId) triggerDownload(driveAudioDownloadUrl(audioDriveId))
     else if (audioDownloadUrl) triggerDownload(audioDownloadUrl)
+    else if (audioUrl) triggerDownload(audioUrl)
+  }
+
+  // The message is already in hand on the client — no backend round trip
+  // needed, just a plain-text file built and downloaded locally.
+  function handleDownloadMessage() {
+    if (!message) return
+    const blob = new Blob([message], { type: 'text/plain;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    triggerDownload(url, 'message.txt')
+    setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
 
   async function handleDownloadCard() {
@@ -223,21 +249,32 @@ export function MemoryView({
         </div>
 
         <div className="mt-6 flex w-full flex-col gap-2">
-          {Boolean(videoUrl || audioUrl) && (
-            <button onClick={handleDownloadMedia} className="vintage-btn w-full rounded-full py-3 text-sm">
-              {videoUrl ? '⬇ Download Video' : '⬇ Download Voice Message'}
+          {Boolean(photoUrl) && (
+            <button onClick={handleDownloadPhoto} className="vintage-btn w-full rounded-full py-3 text-sm">
+              ⬇ Download Photo
+            </button>
+          )}
+          {Boolean(videoUrl) && (
+            <button onClick={handleDownloadVideo} className="vintage-btn w-full rounded-full py-3 text-sm">
+              ⬇ Download Video
+            </button>
+          )}
+          {Boolean(audioUrl) && (
+            <button onClick={handleDownloadAudio} className="vintage-btn w-full rounded-full py-3 text-sm">
+              ⬇ Download Voice Message
+            </button>
+          )}
+          {Boolean(message) && (
+            <button onClick={handleDownloadMessage} className="vintage-btn w-full rounded-full py-3 text-sm">
+              ⬇ Download Message
             </button>
           )}
           <button
             onClick={() => void handleDownloadCard()}
             disabled={downloadingCard}
-            className={
-              videoUrl || audioUrl
-                ? 'vintage-btn-outline w-full rounded-full py-3 text-sm disabled:opacity-60'
-                : 'vintage-btn w-full rounded-full py-3 text-sm disabled:opacity-60'
-            }
+            className="vintage-btn-outline w-full rounded-full py-3 text-sm disabled:opacity-60"
           >
-            {downloadingCard ? 'Preparing…' : '⬇ Download Card'}
+            {downloadingCard ? 'Preparing…' : '⬇ Download Full Card'}
           </button>
         </div>
       </div>

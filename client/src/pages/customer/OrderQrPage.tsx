@@ -108,6 +108,7 @@ export function OrderQrPage() {
         toName={viewedContent.toName}
         message={viewedContent.message}
         photoUrl={viewedContent.photoUrl}
+        photoDownloadUrl={viewedContent.photoDownloadUrl}
         videoUrl={viewedContent.videoUrl}
         videoDriveId={viewedContent.videoDriveId}
         videoDownloadUrl={viewedContent.videoDownloadUrl}

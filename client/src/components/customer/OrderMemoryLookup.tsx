@@ -12,8 +12,8 @@ export function OrderMemoryLookup({ token, onFound }: { token: string; onFound: 
   const [busy, setBusy] = useState(false)
 
   const submit = async () => {
-    if (!/^\d{7,15}$/.test(phoneNumber)) {
-      setError('Please enter a valid phone number.')
+    if (!/^\d{10}$/.test(phoneNumber)) {
+      setError('Please enter a 10-digit phone number.')
       return
     }
     if (pin.length !== 4) {
@@ -44,10 +44,11 @@ export function OrderMemoryLookup({ token, onFound }: { token: string; onFound: 
           type="tel"
           inputMode="numeric"
           autoComplete="off"
+          maxLength={10}
           value={phoneNumber}
           onChange={(e) => {
             setError(null)
-            setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 15))
+            setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))
           }}
           placeholder="Phone number"
           className="vintage-input mb-3 w-full px-4 py-3 text-center"
@@ -71,7 +72,7 @@ export function OrderMemoryLookup({ token, onFound }: { token: string; onFound: 
         {error && <p className="mb-3 text-sm text-red-700">{error}</p>}
         <button
           onClick={() => void submit()}
-          disabled={busy || phoneNumber.length < 7 || pin.length !== 4}
+          disabled={busy || phoneNumber.length !== 10 || pin.length !== 4}
           className="vintage-btn w-full rounded-full py-3 text-sm disabled:opacity-60"
         >
           {busy ? 'Looking…' : 'View Memory'}

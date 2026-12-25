@@ -84,8 +84,8 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
       setError('Please add a photo, video, voice message, or message before saving.')
       return
     }
-    if (!/^\d{7,15}$/.test(phoneNumber)) {
-      setError('Please enter a valid phone number (digits only).')
+    if (!/^\d{10}$/.test(phoneNumber)) {
+      setError('Please enter a 10-digit phone number.')
       return
     }
     if (pin.length !== 4) {
@@ -330,8 +330,9 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
               type="tel"
               inputMode="numeric"
               autoComplete="off"
+              maxLength={10}
               value={phoneNumber}
-              onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 15))}
+              onChange={(e) => setPhoneNumber(e.target.value.replace(/\D/g, '').slice(0, 10))}
               placeholder="e.g. 9876543210"
               className="vintage-input w-full px-4 py-3"
             />

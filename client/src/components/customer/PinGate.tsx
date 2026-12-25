@@ -8,6 +8,7 @@ export interface MemoryContent {
   message: string | null
   photoUrl: string | null
   photoDriveId: string | null
+  photoDownloadUrl: string | null
   videoUrl: string | null
   videoDriveId: string | null
   videoDownloadUrl: string | null

@@ -29,7 +29,8 @@ function friendlyError(res: import('express').Response, status: number, message:
 // (videoStoragePath/audioStoragePath set) — legacy Drive-backed memories keep using
 // the driveId-based proxy download the client already has (see MemoryView.tsx).
 async function memoryContentPayload(d: QrDoc) {
-  const [videoDownloadUrl, audioDownloadUrl] = await Promise.all([
+  const [photoDownloadUrl, videoDownloadUrl, audioDownloadUrl] = await Promise.all([
+    d.photoStoragePath ? signedDownloadUrl(d.photoStoragePath, 'memory-photo.jpg') : Promise.resolve(null),
     d.videoStoragePath ? signedDownloadUrl(d.videoStoragePath, 'memory-video.mp4') : Promise.resolve(null),
     d.audioStoragePath ? signedDownloadUrl(d.audioStoragePath, 'voice-message.wav') : Promise.resolve(null),
   ])
@@ -40,6 +41,7 @@ async function memoryContentPayload(d: QrDoc) {
     message: d.message,
     photoUrl: d.photoUrl,
     photoDriveId: d.photoDriveId,
+    photoDownloadUrl,
     videoUrl: d.videoUrl,
     videoDriveId: d.videoDriveId,
     videoDownloadUrl,

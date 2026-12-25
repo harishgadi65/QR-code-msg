@@ -28,10 +28,10 @@ export const generateQrSchema = z.object({
   batchLabel: z.string().trim().max(80).optional(),
 })
 
-// Digits only (the client strips spaces/dashes before sending) — deliberately
-// loose on length so both local and international numbers work, since this is
-// just the lookup key the sender shares with the receiver, not a verified contact.
-export const phoneNumberSchema = z.string().regex(/^\d{7,15}$/, 'Please enter a valid phone number')
+// Digits only (the client strips spaces/dashes before sending) — fixed at 10
+// digits (standard local mobile number length), since this is the lookup key
+// the sender shares with the receiver and needs to be unambiguous.
+export const phoneNumberSchema = z.string().regex(/^\d{10}$/, 'Phone number must be exactly 10 digits')
 
 export const orderMemoryFieldsSchema = z.object({
   fromName: z.string().trim().max(config.limits.maxNameLength).optional().or(z.literal('')),

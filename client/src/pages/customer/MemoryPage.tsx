@@ -100,6 +100,7 @@ export function MemoryPage() {
           toName={data.toName}
           message={data.message}
           photoUrl={data.photoUrl}
+          photoDownloadUrl={data.photoDownloadUrl}
           videoUrl={data.videoUrl}
           videoDriveId={data.videoDriveId}
           videoDownloadUrl={data.videoDownloadUrl}

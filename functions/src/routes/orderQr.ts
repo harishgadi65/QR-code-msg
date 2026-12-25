@@ -36,7 +36,8 @@ async function resolveOrderQrToken(token: string): Promise<boolean> {
 // per-gift QrDoc — same reason: videoDownloadUrl/audioDownloadUrl are signed
 // fresh on every lookup rather than stored, so they can't go stale.
 async function submissionPayload(d: OrderSubmissionDoc) {
-  const [videoDownloadUrl, audioDownloadUrl] = await Promise.all([
+  const [photoDownloadUrl, videoDownloadUrl, audioDownloadUrl] = await Promise.all([
+    d.photoStoragePath ? signedDownloadUrl(d.photoStoragePath, 'memory-photo.jpg') : Promise.resolve(null),
     d.videoStoragePath ? signedDownloadUrl(d.videoStoragePath, 'memory-video.mp4') : Promise.resolve(null),
     d.audioStoragePath ? signedDownloadUrl(d.audioStoragePath, 'voice-message.wav') : Promise.resolve(null),
   ])
@@ -47,6 +48,7 @@ async function submissionPayload(d: OrderSubmissionDoc) {
     message: d.message,
     photoUrl: d.photoUrl,
     photoDriveId: null,
+    photoDownloadUrl,
     videoUrl: d.videoUrl,
     videoDriveId: null,
     videoDownloadUrl,
