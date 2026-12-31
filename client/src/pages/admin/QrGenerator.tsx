@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import toast from 'react-hot-toast'
 import { apiGet, apiPost } from '../../services/api'
-import { downloadQrSheetPdf, type PrintableQr } from '../../qr/qrDownload'
+import { downloadQrSheetPdf, type PrintableQr, type QrSheetFormat } from '../../qr/qrDownload'
 import type { QrDoc } from '../../types/qr'
 
 interface GenerateResult {
@@ -53,22 +53,22 @@ export function QrGenerator() {
     }
   }
 
-  const [preparingSheet, setPreparingSheet] = useState(false)
+  const [preparingSheet, setPreparingSheet] = useState<QrSheetFormat | null>(null)
 
-  const onDownloadSheet = async () => {
+  const onDownloadSheet = async (format: QrSheetFormat) => {
     if (!result) return
     if (result.quantity > 2000) {
       toast.error('Batches over 2,000 QR codes are too large to render as one PDF in the browser. Download from the QR Bank in smaller chunks instead.')
       return
     }
-    setPreparingSheet(true)
+    setPreparingSheet(format)
     try {
       const items = await fetchBatchQrs(result.batchId)
-      await downloadQrSheetPdf(items, batchLabel || undefined)
+      await downloadQrSheetPdf(items, batchLabel || undefined, format)
     } catch {
       toast.error('Failed to prepare the PDF sheet. Please try again.')
     } finally {
-      setPreparingSheet(false)
+      setPreparingSheet(null)
     }
   }
 
@@ -111,13 +111,22 @@ export function QrGenerator() {
             Created {result.quantity} QR codes: {result.startQrId} → {result.endQrId}
           </p>
           <p className="text-sm text-emerald-700">Batch: {result.batchId}</p>
-          <button
-            onClick={() => void onDownloadSheet()}
-            disabled={preparingSheet}
-            className="mt-3 rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
-          >
-            {preparingSheet ? 'Preparing…' : 'Download printable PDF sheet'}
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button
+              onClick={() => void onDownloadSheet('a4')}
+              disabled={preparingSheet !== null}
+              className="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+            >
+              {preparingSheet === 'a4' ? 'Preparing…' : 'Download A4 sheet (8/page, with label)'}
+            </button>
+            <button
+              onClick={() => void onDownloadSheet('a3-35mm')}
+              disabled={preparingSheet !== null}
+              className="rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50"
+            >
+              {preparingSheet === 'a3-35mm' ? 'Preparing…' : 'Download A3 sheet (3.5cm, 70/page)'}
+            </button>
+          </div>
         </div>
       )}
     </div>

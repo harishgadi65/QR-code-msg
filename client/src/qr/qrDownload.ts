@@ -81,23 +81,48 @@ export async function downloadQrPng(qrId: string, token: string): Promise<void> 
   a.click()
 }
 
-const PAGE_MARGIN_MM = 15
-const CELL_SIZE_MM = 55
-const CELL_GAP_MM = 8
-const QR_IMAGE_SIZE_MM = 40
-
 export interface PrintableQr {
   qrId: string
   token: string
 }
 
-export async function downloadQrSheetPdf(items: PrintableQr[], productName?: string): Promise<void> {
-  const pdf = new jsPDF({ unit: 'mm', format: 'a4' })
+export type QrSheetFormat = 'a4' | 'a3-35mm'
+
+interface SheetPreset {
+  pageFormat: 'a4' | 'a3'
+  pageMarginMm: number
+  cellSizeMm: number
+  cellGapMm: number
+  qrImageSizeMm: number
+  // Room for an optional product-name caption below the code. The a3-35mm preset
+  // has none — its cell is exactly the QR's own size, which is what fits 70 per
+  // sheet at a true 3.5cm print size; a label would need a taller cell and cut
+  // into that count.
+  allowLabel: boolean
+}
+
+const SHEET_PRESETS: Record<QrSheetFormat, SheetPreset> = {
+  a4: { pageFormat: 'a4', pageMarginMm: 15, cellSizeMm: 55, cellGapMm: 8, qrImageSizeMm: 40, allowLabel: true },
+  // A3 is 297x420mm. 10mm margins keep every code inside the printer's safe
+  // printable area, and a 2mm gap between cells leaves just enough room to cut
+  // each code out with scissors without clipping into a neighboring one. That
+  // works out to 7 columns x 10 rows = 70 codes per sheet at a true 3.5x3.5cm.
+  'a3-35mm': { pageFormat: 'a3', pageMarginMm: 10, cellSizeMm: 35, cellGapMm: 2, qrImageSizeMm: 35, allowLabel: false },
+}
+
+export async function downloadQrSheetPdf(
+  items: PrintableQr[],
+  productName?: string,
+  format: QrSheetFormat = 'a4',
+): Promise<void> {
+  const preset = SHEET_PRESETS[format]
+  const pdf = new jsPDF({ unit: 'mm', format: preset.pageFormat })
   const pageWidth = pdf.internal.pageSize.getWidth()
   const pageHeight = pdf.internal.pageSize.getHeight()
 
-  const cols = Math.max(1, Math.floor((pageWidth - PAGE_MARGIN_MM * 2) / (CELL_SIZE_MM + CELL_GAP_MM)))
-  const rows = Math.max(1, Math.floor((pageHeight - PAGE_MARGIN_MM * 2) / (CELL_SIZE_MM + CELL_GAP_MM)))
+  const pitchMm = preset.cellSizeMm + preset.cellGapMm
+  const cols = Math.max(1, Math.floor((pageWidth - preset.pageMarginMm * 2) / pitchMm))
+  const rows = Math.max(1, Math.floor((pageHeight - preset.pageMarginMm * 2) / pitchMm))
   const perPage = cols * rows
 
   for (let i = 0; i < items.length; i++) {
@@ -107,20 +132,20 @@ export async function downloadQrSheetPdf(items: PrintableQr[], productName?: str
 
     const col = posOnPage % cols
     const row = Math.floor(posOnPage / cols)
-    const cellX = PAGE_MARGIN_MM + col * (CELL_SIZE_MM + CELL_GAP_MM)
-    const cellY = PAGE_MARGIN_MM + row * (CELL_SIZE_MM + CELL_GAP_MM)
+    const cellX = preset.pageMarginMm + col * pitchMm
+    const cellY = preset.pageMarginMm + row * pitchMm
 
     // The "SCAN ME" caption is baked into the QR image itself (see qrPngDataUrl) —
     // nothing about the internal QR ID is printed here, only an optional product
     // label below the code.
     const dataUrl = await qrPngDataUrl(token)
-    const imgX = cellX + (CELL_SIZE_MM - QR_IMAGE_SIZE_MM) / 2
-    pdf.addImage(dataUrl, 'PNG', imgX, cellY, QR_IMAGE_SIZE_MM, QR_IMAGE_SIZE_MM)
+    const imgX = cellX + (preset.cellSizeMm - preset.qrImageSizeMm) / 2
+    pdf.addImage(dataUrl, 'PNG', imgX, cellY, preset.qrImageSizeMm, preset.qrImageSizeMm)
 
-    if (productName) {
+    if (productName && preset.allowLabel) {
       pdf.setFontSize(8)
       pdf.setTextColor(120)
-      pdf.text(productName, cellX + CELL_SIZE_MM / 2, cellY + QR_IMAGE_SIZE_MM + 5, { align: 'center' })
+      pdf.text(productName, cellX + preset.cellSizeMm / 2, cellY + preset.qrImageSizeMm + 5, { align: 'center' })
       pdf.setTextColor(0)
     }
   }
