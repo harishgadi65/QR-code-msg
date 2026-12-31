@@ -35,7 +35,9 @@ export const config = {
     maxAudioDurationSeconds: Number(process.env.MAX_AUDIO_DURATION_SECONDS ?? 60),
     maxAudioSizeMb: Number(process.env.MAX_AUDIO_SIZE_MB ?? 15),
     maxPhotoSizeMb: Number(process.env.MAX_PHOTO_SIZE_MB ?? 15),
-    maxMessageLength: Number(process.env.MAX_MESSAGE_LENGTH ?? 500),
+    // 2000 chars comfortably covers the client's 150-word cap (~1000-1200 chars
+    // for typical English) plus headroom for longer words.
+    maxMessageLength: Number(process.env.MAX_MESSAGE_LENGTH ?? 2000),
     maxNameLength: Number(process.env.MAX_NAME_LENGTH ?? 60),
     // Generous enough to cover a slow mobile upload directly to Drive (see
     // routes/customerQr.ts's upload-init/finalize split) without the QR getting

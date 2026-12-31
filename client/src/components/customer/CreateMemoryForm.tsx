@@ -7,7 +7,10 @@ import { AudioRecorder } from './AudioRecorder'
 import { FestiveDivider } from './FestiveDivider'
 
 const MAX_VIDEO_SECONDS = 30
-const MAX_MESSAGE_LENGTH = 500
+const MAX_MESSAGE_WORDS = 150
+// Backstop against one giant "word" (e.g. pasted text with no spaces) slipping past
+// the word-count check below — must match the server's config.limits.maxMessageLength.
+const MAX_MESSAGE_CHARS = 2000
 const MAX_PHOTO_MB = 15
 const MAX_VIDEO_MB = 80
 // Must match the server's config.limits.maxMemoryExpiryDays default
@@ -79,6 +82,17 @@ export function CreateMemoryForm({ qrId, onSaved }: { qrId: string; onSaved: () 
   }
 
   const canSave = Boolean(photoFile || videoFile || audioFile || message.trim())
+
+  const messageWordCount = message.trim() === '' ? 0 : message.trim().split(/\s+/).length
+
+  const onMessageChange = (value: string) => {
+    const words = value.split(/\s+/).filter(Boolean)
+    if (words.length <= MAX_MESSAGE_WORDS) {
+      setMessage(value)
+    } else {
+      setMessage(words.slice(0, MAX_MESSAGE_WORDS).join(' '))
+    }
+  }
 
   const onSubmitPreview = () => {
     if (!canSave) {
@@ -335,13 +349,13 @@ export function CreateMemoryForm({ qrId, onSaved }: { qrId: string; onSaved: () 
             </div>
             <textarea
               value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              maxLength={MAX_MESSAGE_LENGTH}
-              rows={4}
+              onChange={(e) => onMessageChange(e.target.value)}
+              maxLength={MAX_MESSAGE_CHARS}
+              rows={6}
               placeholder={'Write your special message...\n\ne.g. Happy Birthday! Wishing you lots of happiness and beautiful memories...'}
               className="vintage-input w-full px-4 py-3"
             />
-            <p className="vintage-label mt-1 text-right text-[10px]">{message.length}/{MAX_MESSAGE_LENGTH}</p>
+            <p className="vintage-label mt-1 text-right text-[10px]">{messageWordCount}/{MAX_MESSAGE_WORDS} words</p>
           </div>
         </div>
 
