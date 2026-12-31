@@ -110,6 +110,23 @@ const SHEET_PRESETS: Record<QrSheetFormat, SheetPreset> = {
   'a3-35mm': { pageFormat: 'a3', pageMarginMm: 10, cellSizeMm: 35, cellGapMm: 2, qrImageSizeMm: 35, allowLabel: false },
 }
 
+// Standard page sizes in mm (A4: 210x297, A3: 297x420) — kept separate from jsPDF
+// so the "how many codes fit on one sheet" math can run in plain UI code (e.g. to
+// turn "I want N sheets" into a quantity) without constructing a PDF document.
+const PAGE_SIZE_MM: Record<'a4' | 'a3', { width: number; height: number }> = {
+  a4: { width: 210, height: 297 },
+  a3: { width: 297, height: 420 },
+}
+
+export function getQrsPerSheet(format: QrSheetFormat): number {
+  const preset = SHEET_PRESETS[format]
+  const { width, height } = PAGE_SIZE_MM[preset.pageFormat]
+  const pitchMm = preset.cellSizeMm + preset.cellGapMm
+  const cols = Math.max(1, Math.floor((width - preset.pageMarginMm * 2) / pitchMm))
+  const rows = Math.max(1, Math.floor((height - preset.pageMarginMm * 2) / pitchMm))
+  return cols * rows
+}
+
 export async function downloadQrSheetPdf(
   items: PrintableQr[],
   productName?: string,
