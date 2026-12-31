@@ -38,17 +38,19 @@ async function fetchBatchQrs(batchId: string): Promise<PrintableQr[]> {
   return items
 }
 
+type QuantityMode = 'codes' | QrSheetFormat
+
 export function QrGenerator() {
-  const [sheetFormat, setSheetFormat] = useState<QrSheetFormat>('a4')
-  const [quantityMode, setQuantityMode] = useState<'codes' | 'sheets'>('codes')
+  const [quantityMode, setQuantityMode] = useState<QuantityMode>('codes')
   const [quantity, setQuantity] = useState(10)
   const [sheetCount, setSheetCount] = useState(1)
   const [batchLabel, setBatchLabel] = useState('')
   const [result, setResult] = useState<GenerateResult | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const qrsPerSheet = getQrsPerSheet(sheetFormat)
-  const effectiveQuantity = quantityMode === 'sheets' ? sheetCount * qrsPerSheet : quantity
+  const selectedFormat: QrSheetFormat | null = quantityMode === 'codes' ? null : quantityMode
+  const qrsPerSheet = selectedFormat ? getQrsPerSheet(selectedFormat) : 0
+  const effectiveQuantity = selectedFormat ? sheetCount * qrsPerSheet : quantity
 
   const onGenerate = async () => {
     setSubmitting(true)
@@ -91,28 +93,19 @@ export function QrGenerator() {
       <h1 className="mb-6 text-2xl font-semibold">Create QR Codes</h1>
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <label className="mb-1 block text-sm font-medium text-slate-700">Paper format (for the printable sheet)</label>
-        <select
-          value={sheetFormat}
-          onChange={(e) => setSheetFormat(e.target.value as QrSheetFormat)}
-          className="mb-4 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-rose-400 focus:outline-none"
-        >
-          {(Object.keys(SHEET_FORMAT_LABELS) as QrSheetFormat[]).map((f) => (
-            <option key={f} value={f}>
-              {SHEET_FORMAT_LABELS[f]}
-            </option>
-          ))}
-        </select>
-
         <label className="mb-1 block text-sm font-medium text-slate-700">I want to specify</label>
-        <div className="mb-4 flex gap-4 text-sm text-slate-700">
+        <div className="mb-4 space-y-2 text-sm text-slate-700">
           <label className="flex items-center gap-1.5">
             <input type="radio" checked={quantityMode === 'codes'} onChange={() => setQuantityMode('codes')} />
             Exact number of QR codes
           </label>
           <label className="flex items-center gap-1.5">
-            <input type="radio" checked={quantityMode === 'sheets'} onChange={() => setQuantityMode('sheets')} />
-            Number of printed sheets
+            <input type="radio" checked={quantityMode === 'a4'} onChange={() => setQuantityMode('a4')} />
+            Number of {SHEET_FORMAT_LABELS.a4}
+          </label>
+          <label className="flex items-center gap-1.5">
+            <input type="radio" checked={quantityMode === 'a3-35mm'} onChange={() => setQuantityMode('a3-35mm')} />
+            Number of {SHEET_FORMAT_LABELS['a3-35mm']}
           </label>
         </div>
 
@@ -140,7 +133,7 @@ export function QrGenerator() {
               className="mb-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-rose-400 focus:outline-none"
             />
             <p className="mb-4 text-xs text-slate-500">
-              = {effectiveQuantity} QR codes ({qrsPerSheet} per {sheetFormat === 'a4' ? 'A4' : 'A3'} sheet)
+              = {effectiveQuantity} QR codes ({qrsPerSheet} per {quantityMode === 'a4' ? 'A4' : 'A3'} sheet)
             </p>
           </>
         )}
@@ -170,13 +163,16 @@ export function QrGenerator() {
           </p>
           <p className="text-sm text-emerald-700">Batch: {result.batchId}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {([sheetFormat, sheetFormat === 'a4' ? 'a3-35mm' : 'a4'] as QrSheetFormat[]).map((f, idx) => (
+            {(selectedFormat
+              ? [selectedFormat, selectedFormat === 'a4' ? 'a3-35mm' : 'a4']
+              : (['a4', 'a3-35mm'] as const)
+            ).map((f, idx) => (
               <button
                 key={f}
                 onClick={() => void onDownloadSheet(f)}
                 disabled={preparingSheet !== null}
                 className={
-                  idx === 0
+                  selectedFormat && idx === 0
                     ? 'rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50'
                     : 'rounded-lg border border-emerald-300 bg-white px-4 py-2 text-sm font-medium text-emerald-700 hover:bg-emerald-100 disabled:opacity-50'
                 }
