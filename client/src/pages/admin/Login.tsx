@@ -3,7 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../../hooks/useAuth'
 
 export function Login() {
-  const { user, isAdmin, login, loading } = useAuth()
+  const { user, isAdmin, login, loginWithGoogle, loading, googleSignInError } = useAuth()
   const location = useLocation()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -61,6 +61,21 @@ export function Login() {
         >
           {submitting ? 'Signing in...' : 'Sign in'}
         </button>
+
+        <div className="my-4 flex items-center gap-3 text-xs text-slate-400">
+          <div className="h-px flex-1 bg-slate-200" />
+          or
+          <div className="h-px flex-1 bg-slate-200" />
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void loginWithGoogle()}
+          className="w-full rounded-lg border border-slate-300 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+        >
+          Sign in with Google
+        </button>
+        {googleSignInError && <p className="mt-4 text-sm break-words text-red-600">{googleSignInError}</p>}
       </form>
     </div>
   )
