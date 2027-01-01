@@ -81,7 +81,8 @@ export function CreateMemoryForm({ qrId, onSaved }: { qrId: string; onSaved: () 
     }
   }
 
-  const canSave = Boolean(photoFile || videoFile || audioFile || message.trim())
+  const hasContent = Boolean(photoFile || videoFile || audioFile || message.trim())
+  const canSave = hasContent && fromName.trim() !== '' && toName.trim() !== ''
 
   const messageWordCount = message.trim() === '' ? 0 : message.trim().split(/\s+/).length
 
@@ -95,7 +96,11 @@ export function CreateMemoryForm({ qrId, onSaved }: { qrId: string; onSaved: () 
   }
 
   const onSubmitPreview = () => {
-    if (!canSave) {
+    if (!fromName.trim() || !toName.trim()) {
+      setError('Please fill in both From and To.')
+      return
+    }
+    if (!hasContent) {
       setError('Please add a photo, video, voice message, or message before saving.')
       return
     }
@@ -315,7 +320,7 @@ export function CreateMemoryForm({ qrId, onSaved }: { qrId: string; onSaved: () 
         <div className="w-full space-y-5">
           <div>
             <div className="mb-1 flex items-center gap-2">
-              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">👤 From</label>
+              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">👤 From *</label>
               <span className="vintage-rule" />
               <span className="text-xs">✨</span>
             </div>
@@ -329,7 +334,7 @@ export function CreateMemoryForm({ qrId, onSaved }: { qrId: string; onSaved: () 
           </div>
           <div>
             <div className="mb-1 flex items-center gap-2">
-              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">✨ To</label>
+              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">✨ To *</label>
               <span className="vintage-rule" />
               <span className="text-xs">✨</span>
             </div>
