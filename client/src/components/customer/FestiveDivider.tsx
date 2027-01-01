@@ -1,4 +1,4 @@
-// A thin gold rule flanking a small emoji — the recurring "— ❤ —" divider seen
+// A thin gold rule flanking a small emoji — the recurring "— ✨ —" divider seen
 // throughout the festive theme (see index.css's .vintage-rule).
 export function FestiveDivider({ icon }: { icon: string }) {
   return (

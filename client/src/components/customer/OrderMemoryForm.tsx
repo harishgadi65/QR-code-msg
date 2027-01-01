@@ -193,7 +193,7 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
     return (
       <div className="vintage-page flex flex-col items-center px-5 py-10 text-center">
         <div className="vintage-card w-full max-w-md p-6">
-          <FestiveDivider icon="❤️" />
+          <FestiveDivider icon="✨" />
           <h1 className="vintage-heading text-2xl">A</h1>
           <h2 className="vintage-script -mt-1 text-4xl leading-tight">Memory For You</h2>
           <FestiveDivider icon="🎁" />
@@ -229,12 +229,12 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
   return (
     <div className="vintage-page flex flex-col items-center px-5 py-10">
       <div className="vintage-card w-full max-w-md p-6">
-        <FestiveDivider icon="❤️" />
+        <FestiveDivider icon="✨" />
         <h1 className="vintage-heading text-center text-3xl">Create a</h1>
         <h2 className="vintage-script -mt-1 text-center text-4xl leading-tight sm:text-5xl">Special Memory</h2>
         <p className="vintage-body mt-2 text-center text-sm text-[#6b5b3d]">Add a photo, video or message for this order.</p>
         <FestiveDivider icon="🎁" />
-        <p className="vintage-script text-center text-lg">♥ Small Moments, Big Happiness ♥</p>
+        <p className="vintage-script text-center text-lg">✨ Small Moments, Big Happiness ✨</p>
 
         <div className="mt-6 mb-4 grid w-full grid-cols-3 gap-3">
           <button onClick={() => photoInputRef.current?.click()} className="vintage-icon-card vintage-icon-card--pink">
@@ -290,7 +290,7 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
             <div className="mb-1 flex items-center gap-2">
               <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">👤 From</label>
               <span className="vintage-rule" />
-              <span className="text-xs">💛</span>
+              <span className="text-xs">✨</span>
             </div>
             <input
               value={fromName}
@@ -302,9 +302,9 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
           </div>
           <div>
             <div className="mb-1 flex items-center gap-2">
-              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">❤️ To</label>
+              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">✨ To</label>
               <span className="vintage-rule" />
-              <span className="text-xs">💛</span>
+              <span className="text-xs">✨</span>
             </div>
             <input
               value={toName}
@@ -318,7 +318,7 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
             <div className="mb-1 flex items-center gap-2">
               <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">📝 Your Wish</label>
               <span className="vintage-rule" />
-              <span className="text-xs">💛</span>
+              <span className="text-xs">✨</span>
             </div>
             <textarea
               value={message}
@@ -372,8 +372,8 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
           🎁 Preview Memory →
         </button>
 
-        <FestiveDivider icon="❤️" />
-        <p className="vintage-script text-center text-base">♥ Because every gift has a story ♥</p>
+        <FestiveDivider icon="✨" />
+        <p className="vintage-script text-center text-base">✨ Because every gift has a story ✨</p>
       </div>
 
       {pendingTrimFile && (
