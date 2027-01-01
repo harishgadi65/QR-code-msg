@@ -163,9 +163,10 @@ export function QrGenerator() {
           </p>
           <p className="text-sm text-emerald-700">Batch: {result.batchId}</p>
           <div className="mt-3 flex flex-wrap gap-2">
-            {(selectedFormat
-              ? [selectedFormat, selectedFormat === 'a4' ? 'a3-35mm' : 'a4']
-              : (['a4', 'a3-35mm'] as const)
+            {(
+              selectedFormat
+                ? ([selectedFormat, selectedFormat === 'a4' ? 'a3-35mm' : 'a4'] as const satisfies readonly QrSheetFormat[])
+                : (['a4', 'a3-35mm'] as const satisfies readonly QrSheetFormat[])
             ).map((f, idx) => (
               <button
                 key={f}
