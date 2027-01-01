@@ -34,7 +34,7 @@ export const config = {
     maxVideoSizeMb: Number(process.env.MAX_VIDEO_SIZE_MB ?? 80),
     maxAudioDurationSeconds: Number(process.env.MAX_AUDIO_DURATION_SECONDS ?? 60),
     maxAudioSizeMb: Number(process.env.MAX_AUDIO_SIZE_MB ?? 15),
-    maxPhotoSizeMb: Number(process.env.MAX_PHOTO_SIZE_MB ?? 15),
+    maxPhotoSizeMb: Number(process.env.MAX_PHOTO_SIZE_MB ?? 25),
     // 2000 chars comfortably covers the client's 150-word cap (~1000-1200 chars
     // for typical English) plus headroom for longer words.
     maxMessageLength: Number(process.env.MAX_MESSAGE_LENGTH ?? 2000),

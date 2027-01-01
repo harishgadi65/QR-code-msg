@@ -11,7 +11,7 @@ const MAX_MESSAGE_WORDS = 150
 // Backstop against one giant "word" (e.g. pasted text with no spaces) slipping past
 // the word-count check below — must match the server's config.limits.maxMessageLength.
 const MAX_MESSAGE_CHARS = 2000
-const MAX_PHOTO_MB = 15
+const MAX_PHOTO_MB = 25
 const MAX_VIDEO_MB = 80
 
 type Step = 'form' | 'preview' | 'uploading' | 'success'
@@ -167,7 +167,14 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
       onSaved(phoneNumber, pin)
     } catch (err) {
       if (submissionId) await apiPost(`/order-qr/${token}/${submissionId}/cancel-upload`).catch(() => undefined)
-      setError(err instanceof ApiError ? err.message : 'Something went wrong while saving your memory. Please try again.')
+      // Temporary diagnostic detail appended so a failure can be reported precisely
+      // without needing DevTools — remove once the order-QR upload bug is fixed.
+      if (err instanceof ApiError) {
+        setError(`${err.message} [${err.status}${err.code ? `/${err.code}` : ''}]`)
+      } else {
+        const detail = err instanceof Error ? err.message : String(err)
+        setError(`Something went wrong while saving your memory. Please try again. [${detail}]`)
+      }
       setStep('preview')
     }
   }

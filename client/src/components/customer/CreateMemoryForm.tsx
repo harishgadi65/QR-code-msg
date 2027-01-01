@@ -11,7 +11,7 @@ const MAX_MESSAGE_WORDS = 150
 // Backstop against one giant "word" (e.g. pasted text with no spaces) slipping past
 // the word-count check below — must match the server's config.limits.maxMessageLength.
 const MAX_MESSAGE_CHARS = 2000
-const MAX_PHOTO_MB = 15
+const MAX_PHOTO_MB = 25
 const MAX_VIDEO_MB = 80
 // Must match the server's config.limits.maxMemoryExpiryDays default
 // (functions/src/config.ts) — the server re-validates this independently, so a
