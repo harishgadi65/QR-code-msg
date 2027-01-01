@@ -167,14 +167,7 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
       onSaved(phoneNumber, pin)
     } catch (err) {
       if (submissionId) await apiPost(`/order-qr/${token}/${submissionId}/cancel-upload`).catch(() => undefined)
-      // Temporary diagnostic detail appended so a failure can be reported precisely
-      // without needing DevTools — remove once the order-QR upload bug is fixed.
-      if (err instanceof ApiError) {
-        setError(`${err.message} [${err.status}${err.code ? `/${err.code}` : ''}]`)
-      } else {
-        const detail = err instanceof Error ? err.message : String(err)
-        setError(`Something went wrong while saving your memory. Please try again. [${detail}]`)
-      }
+      setError(err instanceof ApiError ? err.message : 'Something went wrong while saving your memory. Please try again.')
       setStep('preview')
     }
   }
