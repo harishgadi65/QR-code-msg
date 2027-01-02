@@ -320,7 +320,7 @@ export function CreateMemoryForm({ qrId, onSaved }: { qrId: string; onSaved: () 
         <div className="w-full space-y-5">
           <div>
             <div className="mb-1 flex items-center gap-2">
-              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">👤 From *</label>
+              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">👤 From</label>
               <span className="vintage-rule" />
               <span className="text-xs">✨</span>
             </div>
@@ -334,7 +334,7 @@ export function CreateMemoryForm({ qrId, onSaved }: { qrId: string; onSaved: () 
           </div>
           <div>
             <div className="mb-1 flex items-center gap-2">
-              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">✨ To *</label>
+              <label className="vintage-label flex items-center gap-1.5 whitespace-nowrap text-xs">✨ To</label>
               <span className="vintage-rule" />
               <span className="text-xs">✨</span>
             </div>
