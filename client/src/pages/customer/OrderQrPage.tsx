@@ -148,19 +148,31 @@ export function OrderQrPage() {
   return (
     <div className="vintage-page flex flex-col items-center justify-center px-6 py-10 text-center">
       <div className="vintage-card w-full max-w-sm p-8">
-        <div className="mb-4 text-5xl">🍫</div>
-        <h1 className="vintage-heading mb-2 text-2xl">Welcome!</h1>
-        <p className="vintage-body mb-6 text-sm text-[#6b5b3d]">
-          Did you send a chocolate gift, or did you just receive one?
+        <div className="mb-3 text-5xl">🍫</div>
+        <h1 className="vintage-heading mb-1 text-2xl">Welcome to Melt & Mail!</h1>
+        <p className="vintage-body mb-5 text-sm text-[#6b5b3d]">Every bar carries a message.</p>
+
+        <div className="vintage-rule mb-5" />
+
+        <h2 className="vintage-heading mb-1 text-base">Are you gifting this chocolate?</h2>
+        <p className="vintage-body mb-4 text-sm text-[#6b5b3d]">
+          Add a personal video, photo or text message for someone special.
         </p>
-        <div className="space-y-3">
-          <button onClick={() => setScreen('add')} className="vintage-btn w-full rounded-full px-6 py-3.5 text-sm">
-            📝 I'm Sending — Add a Memory
-          </button>
-          <button onClick={() => setScreen('lookup')} className="vintage-btn-outline w-full rounded-full px-6 py-3.5 text-sm">
-            🔍 I Received — View My Memory
-          </button>
-        </div>
+        <button onClick={() => setScreen('add')} className="vintage-btn mb-5 w-full rounded-full px-6 py-3.5 text-sm">
+          ✉️ Create a Message
+        </button>
+
+        <div className="vintage-rule mb-5" />
+
+        <h2 className="vintage-heading mb-1 text-base">Did you receive this chocolate?</h2>
+        <p className="vintage-body mb-4 text-sm text-[#6b5b3d]">
+          Discover the special message someone has left for you.
+        </p>
+        <button onClick={() => setScreen('lookup')} className="vintage-btn-outline w-full rounded-full px-6 py-3.5 text-sm">
+          ✉️ View My Message
+        </button>
+
+        <p className="vintage-body mt-5 text-xs text-[#9c1f3a]">More than chocolate. A memory.</p>
       </div>
     </div>
   )
