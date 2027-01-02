@@ -21,7 +21,15 @@ type Step = 'form' | 'preview' | 'uploading' | 'success'
 // difference is the security model: instead of an optional expiry/PIN, the
 // receiver's phone number and a PIN the sender chooses are both required, since
 // that pair is what looks the memory back up later (see OrderMemoryLookup.tsx).
-export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (phoneNumber: string, pin: string) => void }) {
+export function OrderMemoryForm({
+  token,
+  onSaved,
+  onBack,
+}: {
+  token: string
+  onSaved: (phoneNumber: string, pin: string) => void
+  onBack?: () => void
+}) {
   const [step, setStep] = useState<Step>('form')
   const [photoFile, setPhotoFile] = useState<File | null>(null)
   const [videoFile, setVideoFile] = useState<File | null>(null)
@@ -229,6 +237,15 @@ export function OrderMemoryForm({ token, onSaved }: { token: string; onSaved: (p
   return (
     <div className="vintage-page flex flex-col items-center px-5 py-10">
       <div className="vintage-card w-full max-w-md p-6">
+        {onBack && (
+          <button
+            onClick={onBack}
+            aria-label="Back"
+            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#d6a864] bg-[#fffaf0] text-lg text-[#7a2e2e]"
+          >
+            ‹
+          </button>
+        )}
         <FestiveDivider icon="✨" />
         <h1 className="vintage-heading text-center text-3xl">Create a</h1>
         <h2 className="vintage-script -mt-1 text-center text-4xl leading-tight sm:text-5xl">Special Memory</h2>

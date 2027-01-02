@@ -124,6 +124,7 @@ export function OrderQrPage() {
     return (
       <OrderMemoryLookup
         token={token}
+        onBack={() => setScreen('choice')}
         onFound={(content) => {
           setViewedContent(content)
           setScreen('view')
@@ -134,9 +135,10 @@ export function OrderQrPage() {
 
   if (screen === 'add') {
     return (
-      <GoogleSignInGate required>
+      <GoogleSignInGate required onBack={() => setScreen('choice')}>
         <OrderMemoryForm
           token={token}
+          onBack={() => setScreen('choice')}
           onSaved={(phoneNumber, pin) => {
             setSavedCreds({ phoneNumber, pin })
             setScreen('saved')
@@ -169,7 +171,7 @@ export function OrderQrPage() {
         <p className="vintage-body mb-4 text-sm text-[#6b5b3d]">
           Discover the special message someone has left for you.
         </p>
-        <button onClick={() => setScreen('lookup')} className="vintage-btn-outline w-full rounded-full px-6 py-3.5 text-sm">
+        <button onClick={() => setScreen('lookup')} className="vintage-btn w-full rounded-full px-6 py-3.5 text-sm">
           ✉️ View My Message
         </button>
 

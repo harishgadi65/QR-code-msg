@@ -18,7 +18,15 @@ function CenteredMessage({ emoji, title, subtitle }: { emoji: string; title: str
 // `required` lets callers decide whether sign-in is mandatory (the shared "online
 // order" QR always requires it — see pages/customer/OrderQrPage.tsx) or conditional
 // on a config flag (the per-gift QR — see pages/customer/MemoryPage.tsx).
-export function GoogleSignInGate({ required, children }: { required: boolean; children: ReactNode }) {
+export function GoogleSignInGate({
+  required,
+  children,
+  onBack,
+}: {
+  required: boolean
+  children: ReactNode
+  onBack?: () => void
+}) {
   const { user, loading, loginWithGoogle, logout, googleSignInError } = useAuth()
 
   if (!required) return <>{children}</>
@@ -28,6 +36,15 @@ export function GoogleSignInGate({ required, children }: { required: boolean; ch
     return (
       <div className="vintage-page flex flex-col items-center justify-center px-6 text-center">
         <div className="vintage-card w-full max-w-sm p-8">
+          {onBack && (
+            <button
+              onClick={onBack}
+              aria-label="Back"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#d6a864] bg-[#fffaf0] text-lg text-[#7a2e2e]"
+            >
+              ‹
+            </button>
+          )}
           <div className="mb-3 text-5xl">🔒</div>
           <h1 className="vintage-heading mb-2 text-xl">Sign in to add your memory</h1>
           <p className="vintage-body mb-6 text-sm text-[#6b5b3d]">

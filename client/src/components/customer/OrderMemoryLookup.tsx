@@ -5,7 +5,15 @@ import type { MemoryContent } from './PinGate'
 // Lets whoever received the chocolate find their specific memory among everyone
 // else's — the sender tells them the phone number + PIN out of band (written on
 // the box, texted, etc. — see OrderMemoryForm.tsx's preview step).
-export function OrderMemoryLookup({ token, onFound }: { token: string; onFound: (content: MemoryContent) => void }) {
+export function OrderMemoryLookup({
+  token,
+  onFound,
+  onBack,
+}: {
+  token: string
+  onFound: (content: MemoryContent) => void
+  onBack?: () => void
+}) {
   const [phoneNumber, setPhoneNumber] = useState('')
   const [pin, setPin] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -35,6 +43,15 @@ export function OrderMemoryLookup({ token, onFound }: { token: string; onFound: 
   return (
     <div className="vintage-page flex flex-col items-center justify-center px-6 text-center">
       <div className="vintage-card w-full max-w-sm p-8">
+        {onBack && (
+          <button
+            onClick={onBack}
+            aria-label="Back"
+            className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#d6a864] bg-[#fffaf0] text-lg text-[#7a2e2e]"
+          >
+            ‹
+          </button>
+        )}
         <div className="mb-3 text-5xl">🎁</div>
         <h1 className="vintage-heading mb-1 text-xl">Find Your Memory</h1>
         <p className="vintage-body mb-5 text-sm text-[#6b5b3d]">
