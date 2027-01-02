@@ -40,7 +40,7 @@ export function GoogleSignInGate({
             <button
               onClick={onBack}
               aria-label="Back"
-              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#d6a864] bg-[#fffaf0] text-lg text-[#7a2e2e]"
+              className="absolute left-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-[#d6a864] bg-[#fffaf0] text-lg text-[#7a2e2e]"
             >
               ‹
             </button>
