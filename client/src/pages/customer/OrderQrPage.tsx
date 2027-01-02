@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { apiGet } from '../../services/api'
+import meltMailLogo from '../../assets/melt-mail-logo-circle.jpg'
 import { GoogleSignInGate } from '../../components/customer/GoogleSignInGate'
 import { OrderMemoryForm } from '../../components/customer/OrderMemoryForm'
 import { OrderMemoryLookup } from '../../components/customer/OrderMemoryLookup'
@@ -148,7 +149,7 @@ export function OrderQrPage() {
   return (
     <div className="vintage-page flex flex-col items-center justify-center px-6 py-10 text-center">
       <div className="vintage-card w-full max-w-sm p-8">
-        <div className="mb-3 text-5xl">🍫</div>
+        <img src={meltMailLogo} alt="Melt & Mail" className="mx-auto mb-3 h-24 w-24 rounded-full" />
         <h1 className="vintage-heading mb-1 text-2xl">Welcome to Melt & Mail!</h1>
         <p className="vintage-body mb-5 text-sm text-[#6b5b3d]">Every bar carries a message.</p>
 
